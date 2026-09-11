@@ -117,6 +117,17 @@ function cookie_samtykke_registrer_indstillinger() {
 	);
 	register_setting(
 		'cookie_samtykke',
+		'cookie_samtykke_vis_forslag_advarsel',
+		array(
+			'type'              => 'boolean',
+			'sanitize_callback' => function ( $v ) {
+				return ! empty( $v );
+			},
+			'default'           => true,
+		)
+	);
+	register_setting(
+		'cookie_samtykke',
 		'cookie_samtykke_virksomhed',
 		array(
 			'type'              => 'array',
@@ -231,6 +242,7 @@ function cookie_samtykke_render_side() {
 	$flydende_ikon = (bool) get_option( 'cookie_samtykke_flydende_ikon', true );
 	$kategorier    = wp_parse_args( get_option( 'cookie_samtykke_kategorier', array() ), array( 'statistik' => true, 'marketing' => true ) );
 	$privatliv     = (int) get_option( 'cookie_samtykke_privatliv_side', 0 );
+	$vis_advarsel  = (bool) get_option( 'cookie_samtykke_vis_forslag_advarsel', true );
 	$virksomhed    = wp_parse_args( get_option( 'cookie_samtykke_virksomhed', array() ), array( 'navn' => '', 'cvr' => '', 'adresse' => '', 'postnr_by' => '', 'telefon' => '' ) );
 	$tekster       = cookie_samtykke_hent_tekster();
 	$auto_farver   = cookie_samtykke_hent_farver();
@@ -460,6 +472,13 @@ function cookie_samtykke_render_side() {
 								);
 								?>
 								<p class="description">Linkes til fra banneret, hvis valgt.</p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">Advarselstekst</th>
+							<td>
+								<label><input type="checkbox" name="cookie_samtykke_vis_forslag_advarsel" value="1" <?php checked( $vis_advarsel ); ?>> Vis teksten om, at siden er genereret som et generelt udgangspunkt og bør gennemgås</label>
+								<p class="description">Slå fra, når I har gennemgået og godkendt indholdet — teksten fjernes fra både den auto-genererede side og <code>[cookie_samtykke_privatlivspolitik]</code>-shortcoden.</p>
 							</td>
 						</tr>
 					</table>

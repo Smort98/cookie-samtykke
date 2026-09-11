@@ -48,7 +48,9 @@ function cookie_samtykke_generer_privatlivspolitik_indhold(): string {
 
 	$dele   = array();
 	$dele[] = '<!-- wp:paragraph --><p style="font-size:0.9em;opacity:0.7;">' . esc_html( 'Senest opdateret: ' . date_i18n( 'j. F Y' ) ) . '</p><!-- /wp:paragraph -->';
-	$dele[] = '<!-- wp:paragraph --><p><em>Denne side er genereret som et generelt udgangspunkt og bør gennemgås, så den passer præcist til, hvordan ' . esc_html( $virk['navn'] ) . ' behandler personoplysninger.</em></p><!-- /wp:paragraph -->';
+	if ( get_option( 'cookie_samtykke_vis_forslag_advarsel', true ) ) {
+		$dele[] = '<!-- wp:paragraph --><p><em>Denne side er genereret som et generelt udgangspunkt og bør gennemgås, så den passer præcist til, hvordan ' . esc_html( $virk['navn'] ) . ' behandler personoplysninger.</em></p><!-- /wp:paragraph -->';
+	}
 
 	$dele[] = '<!-- wp:heading {"level":2} --><h2>Dataansvarlig</h2><!-- /wp:heading -->';
 	$kontaktlinjer = array( '<li>' . esc_html( $virk['navn'] ) . '</li>' );
