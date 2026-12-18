@@ -23,6 +23,7 @@ function cookie_samtykke_assets() {
 				'statistik' => (bool) $kategorier['statistik'],
 				'marketing' => (bool) $kategorier['marketing'],
 			),
+			'kendteCookies' => cookie_samtykke_kendte_cookies(),
 		)
 	);
 
@@ -36,6 +37,77 @@ function cookie_samtykke_assets() {
 	wp_add_inline_style( 'cookie-samtykke', $inline_css );
 }
 add_action( 'wp_enqueue_scripts', 'cookie_samtykke_assets' );
+
+/**
+ * Cookienavne pr. valgfri kategori, som consent.js sletter, når den
+ * besøgende siger nej (eller trækker et ja tilbage). Bygges ud fra
+ * scannerens liste over kendte tjenester, fx
+ * array( 'statistik' => array( '_ga', '_ga_*', '_gid', ... ), 'marketing' => array( '_fbp', ... ) ).
+ * Kun rene navne kommer med (ikke beskrivelser som "Ingen egne"), og
+ * nødvendige cookies kommer aldrig med.
+ *
+ * Andre plugins/temaer kan tilføje egne navne med filteret
+ * 'cookie_samtykke_kendte_cookies'.
+ */
+function cookie_samtykke_kendte_cookies(): array {
+	$liste = array();
+	foreach ( cookie_samtykke_kendte_tjenester() as $tjeneste ) {
+		$kategori = $tjeneste['kategori'];
+		if ( 'nodvendige' === $kategori ) {
+			continue;
+		}
+		foreach ( explode( ',', $tjeneste['cookies'] ) as $navn ) {
+			$navn = trim( $navn );
+			if ( preg_match( '/^[A-Za-z0-9_.\-]+\*?$/', $navn ) ) {
+				$liste[ $kategori ][] = $navn;
+			}
+		}
+	}
+
+	$liste = apply_filters( 'cookie_samtykke_kendte_cookies', $liste );
+
+	// Nødvendige cookies (login, kurv, betaling …) må aldrig slettes, heller
+	// ikke hvis et filter ved en fejl lægger dem under en valgfri kategori.
+	$noedvendige = array();
+	foreach ( array_merge( cookie_samtykke_kendte_tjenester(), cookie_samtykke_platform_tjenester() ) as $tjeneste ) {
+		if ( 'nodvendige' === $tjeneste['kategori'] ) {
+			foreach ( explode( ',', $tjeneste['cookies'] ) as $navn ) {
+				$noedvendige[] = rtrim( trim( $navn ), '*' );
+			}
+		}
+	}
+	$er_sikker = static function ( $navn ) use ( $noedvendige ): bool {
+		if ( ! is_string( $navn ) || ! preg_match( '/^[A-Za-z0-9_.\-]+\*?$/', $navn ) ) {
+			return false;
+		}
+		$start = rtrim( $navn, '*' );
+		if ( strlen( $start ) < 3 ) {
+			return false; // fx 'w*' ville ramme alt for meget
+		}
+		foreach ( $noedvendige as $n ) {
+			if ( '' !== $n && ( 0 === strpos( $n, $start ) || 0 === strpos( $start, $n ) ) ) {
+				return false;
+			}
+		}
+		return true;
+	};
+
+	// Et filter, der returnerer noget forkert (fx glemmer return), må ikke
+	// vælte siden: kun lister af tekster kommer videre til consent.js.
+	$renset = array();
+	if ( is_array( $liste ) ) {
+		foreach ( $liste as $kategori => $navne ) {
+			if ( 'nodvendige' === $kategori || ! is_array( $navne ) ) {
+				continue;
+			}
+			$navne = array_values( array_filter( $navne, $er_sikker ) );
+			if ( $navne ) {
+				$renset[ $kategori ] = $navne;
+			}
+		}
+	}
+	return $renset;
+}
 
 /**
  * consent.css indeholder også styling af den genererede privatlivs-/
@@ -99,8 +171,11 @@ function cookie_samtykke_render_banner() {
 			<div class="cookie-samtykke__knapper">
 				<button type="button" class="cookie-samtykke__knap cookie-samtykke__knap--tekst" data-cs-action="tilpas"><?php echo esc_html( $tekster['tilpas'] ); ?></button>
 				<button type="button" class="cookie-samtykke__knap cookie-samtykke__knap--tekst" data-cs-action="gem" hidden><?php echo esc_html( $tekster['gem_valg'] ); ?></button>
-				<button type="button" class="cookie-samtykke__knap cookie-samtykke__knap--ghost" data-cs-action="afvis"><?php echo esc_html( $tekster['afvis_ikke_nodv'] ); ?></button>
-				<button type="button" class="cookie-samtykke__knap cookie-samtykke__knap--primaer" data-cs-action="accepter"><?php echo esc_html( $tekster['accepter_alle'] ); ?></button>
+				<?php // Afvis og accepter er bevidst samme slags knap og lige brede, så et nej er lige så let som et ja. ?>
+				<div class="cookie-samtykke__valg">
+					<button type="button" class="cookie-samtykke__knap cookie-samtykke__knap--primaer" data-cs-action="afvis"><?php echo esc_html( $tekster['afvis_ikke_nodv'] ); ?></button>
+					<button type="button" class="cookie-samtykke__knap cookie-samtykke__knap--primaer" data-cs-action="accepter"><?php echo esc_html( $tekster['accepter_alle'] ); ?></button>
+				</div>
 			</div>
 		</div>
 	</div>

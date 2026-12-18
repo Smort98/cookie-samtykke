@@ -64,7 +64,7 @@ function cookie_samtykke_kendte_tjenester(): array {
 		'matomo'    => array(
 			'navn'         => 'Matomo (selv-hostet statistik)',
 			'kategori'     => 'statistik',
-			'cookies'      => '_pk_id, _pk_ses',
+			'cookies'      => '_pk_id.*, _pk_ses.*',
 			'varighed'     => 'op til 13 måneder',
 			'beskrivelse'  => 'Selv-hostet webstatistik-værktøj.',
 			'databehandler' => 'Os selv (selv-hostet)',

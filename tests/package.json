@@ -1,0 +1,16 @@
+{
+  "name": "cookie-samtykke-tests",
+  "private": true,
+  "description": "Browsertest af cookie-banneret mod en midlertidig WordPress (WordPress Playground, ingen Docker).",
+  "engines": {
+    "node": ">=24.18"
+  },
+  "scripts": {
+    "forbered": "playwright install chromium",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@wp-playground/cli": "3.1.71"
+  }
+}
