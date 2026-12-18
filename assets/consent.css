@@ -113,10 +113,37 @@
 	background: var( --cs-accent, #f7c24b );
 	color: var( --cs-accent-text, #1b1b1b );
 }
-.cookie-samtykke__knap--ghost {
-	background: transparent;
-	border-color: currentColor;
-	color: inherit;
+
+/*
+ * "Afvis ikke-nødvendige" og "Accepter alle": samme knap og lige brede (to
+ * lige store kolonner, så den korte tekst får samme bredde som den lange),
+ * så det er lige så let at sige nej som ja.
+ */
+.cookie-samtykke__valg {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	grid-auto-rows: 1fr; /* lige høje, også når de står under hinanden */
+	gap: 10px;
+}
+/* Er der ikke plads (fx en lang tekst valgt i indstillingerne), brydes teksten i stedet for at skubbe banneret ud over kanten. */
+.cookie-samtykke__valg .cookie-samtykke__knap {
+	white-space: normal;
+	word-break: break-word; /* ældre Safari, der ikke kender linjen herunder */
+	overflow-wrap: anywhere;
+}
+
+/* Kortet er for smalt til to knapper side om side: de står under hinanden i fuld bredde. */
+.cookie-samtykke--kort .cookie-samtykke__knapper {
+	flex-direction: column;
+	align-items: stretch;
+}
+.cookie-samtykke--kort .cookie-samtykke__valg {
+	grid-template-columns: minmax( 0, 1fr );
+}
+.cookie-samtykke--kort .cookie-samtykke__knap--tekst {
+	margin-right: 0;
+	order: 3;
+	text-align: center;
 }
 .cookie-samtykke__knap--tekst {
 	background: transparent;
@@ -233,6 +260,9 @@
 	.cookie-samtykke__knapper {
 		flex-direction: column;
 		align-items: stretch;
+	}
+	.cookie-samtykke__valg {
+		grid-template-columns: minmax( 0, 1fr );
 	}
 	.cookie-samtykke__knap--tekst {
 		margin-right: 0;
